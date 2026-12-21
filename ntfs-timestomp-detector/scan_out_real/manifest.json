@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "tool": "ntfs-timestomp-engine",
+  "toolVersion": "0.1.0",
+  "mitreTag": "T1070.006",
+  "generatedAtUtc": "2026-12-21T18:19:00Z",
+  "inputs": [
+    {
+      "originalName": "sample_mft.csv",
+      "detectedType": "mft_csv",
+      "sizeBytes": 2965,
+      "sha256": "842d446e780f5122733b47bb566c72b797dca77c93fd04bb29da92fefa43ffcd"
+    }
+  ],
+  "outputs": {
+    "results.json": "a3727d0c6e85ecb3d966942a3286390eb731736e16c512cae9a31bf64abb10f8",
+    "findings.csv": "51404b2de52034a3446ca2ac5ba7269bc64a32e5fb9f732776e0e65bf036be35",
+    "report.html": "65ce1a1fca732a7aa617c85ef760f079b228f94ee97fc099323d8cca7ed0736b"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "tool": "ntfs-timestomp-engine",
+  "toolVersion": "0.1.0",
+  "mitreTag": "T1070.006",
+  "generatedAtUtc": "2026-12-21T18:18:29Z",
+  "inputs": [
+    {
+      "originalName": "sample_mft.csv",
+      "detectedType": "mft_csv",
+      "sizeBytes": 2965,
+      "sha256": "842d446e780f5122733b47bb566c72b797dca77c93fd04bb29da92fefa43ffcd"
+    },
+    {
+      "originalName": "sample_usn.csv",
+      "detectedType": "usn_csv",
+      "sizeBytes": 465,
+      "sha256": "8fe359ff3625d7567387319b97998ce89c29c80e93bfb0adc6e63bf0a26860be"
+    },
+    {
+      "originalName": "sample_logfile.csv",
+      "detectedType": "logfile_csv",
+      "sizeBytes": 210,
+      "sha256": "b3ea06e92099a47250ce693875097456b9eecaacfa2d2480d186661012cd34c6"
+    }
+  ],
+  "outputs": {
+    "results.json": "7bc0e7e5999674c9e1cdf6a951b086f8c17a6ac3fe2f0b1f66e719dc435e6855",
+    "findings.csv": "4e8def637efe8a5e83f848d1a9704d5d2c660e6ac84e5d5ec8544cf08c2c9cd9",
+    "report.html": "30c8f79dbdee231b2ba7da383c239e6a5d4d80fb817a5ce7146f6e1fcecc4d03"
+  }
+}

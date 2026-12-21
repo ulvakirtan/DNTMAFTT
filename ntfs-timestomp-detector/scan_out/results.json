@@ -1,0 +1,164 @@
+{
+  "jobId": "demo-001",
+  "engineVersion": "0.1.0",
+  "status": "completed",
+  "mitreTag": "T1070.006",
+  "coverage": "full_multi_artifact",
+  "coverageNotes": [],
+  "files": [
+    {
+      "originalName": "sample_mft.csv",
+      "detectedType": "mft_csv",
+      "sizeBytes": 2965,
+      "sha256": "842d446e780f5122733b47bb566c72b797dca77c93fd04bb29da92fefa43ffcd"
+    },
+    {
+      "originalName": "sample_usn.csv",
+      "detectedType": "usn_csv",
+      "sizeBytes": 465,
+      "sha256": "8fe359ff3625d7567387319b97998ce89c29c80e93bfb0adc6e63bf0a26860be"
+    },
+    {
+      "originalName": "sample_logfile.csv",
+      "detectedType": "logfile_csv",
+      "sizeBytes": 210,
+      "sha256": "b3ea06e92099a47250ce693875097456b9eecaacfa2d2480d186661012cd34c6"
+    }
+  ],
+  "usnWindow": {
+    "earliest": "2026-05-10T14:22:09.4810000Z",
+    "latest": "2026-05-10T14:25:10.5000000Z",
+    "totalEvents": 5
+  },
+  "logfileStats": {
+    "mode": "csv_events",
+    "pageCount": 0,
+    "validRcrdPages": 0,
+    "hasRstr": false,
+    "minLsn": 99123456,
+    "maxLsn": 99123456
+  },
+  "summary": {
+    "totalRecords": 9,
+    "critical": 1,
+    "high": 1,
+    "medium": 0,
+    "low": 0,
+    "clean": 7
+  },
+  "findingsCount": 2,
+  "processingMs": 27,
+  "findings": [
+    {
+      "entryRef": "1003-1",
+      "fileName": "update.exe",
+      "filePath": "\\Users\\Demo\\Downloads\\update.exe",
+      "score": 100,
+      "severity": "Critical",
+      "timestamps": {
+        "siCreated": "2019-01-01T00:00:00.0000000Z",
+        "fnCreated": "2026-05-10T14:22:09.4812031Z",
+        "siModified": "2019-01-01T00:00:00.0000000Z",
+        "fnModified": "2026-05-10T14:22:09.4812031Z",
+        "siMftChanged": "2019-01-01T00:00:00.0000000Z",
+        "fnMftChanged": "2026-05-10T14:22:09.4812031Z"
+      },
+      "usnEvents": [
+        {
+          "usn": 10200,
+          "timestamp": "2026-05-10T14:22:09.4810000Z",
+          "reasons": [
+            "FILE_CREATE"
+          ],
+          "file_name": "update.exe"
+        },
+        {
+          "usn": 10360,
+          "timestamp": "2026-05-10T14:25:01.1023300Z",
+          "reasons": [
+            "BASIC_INFO_CHANGE"
+          ],
+          "file_name": "update.exe"
+        }
+      ],
+      "rulesTriggered": [
+        {
+          "id": "R1",
+          "weight": 30,
+          "detail": "$SI Created precedes $FN Created"
+        },
+        {
+          "id": "R3",
+          "weight": 15,
+          "detail": "Zeroed sub-second precision on $SI"
+        },
+        {
+          "id": "R4",
+          "weight": 20,
+          "detail": "USN BASIC_INFO_CHANGE recorded without content modification"
+        },
+        {
+          "id": "R5",
+          "weight": 30,
+          "detail": "$SI timestamp predates USN FILE_CREATE event for this entry"
+        },
+        {
+          "id": "R2",
+          "weight": 10,
+          "detail": "$SI Modified precedes $FN Created (common on normal file copies)"
+        },
+        {
+          "id": "R6",
+          "weight": 30,
+          "detail": "$LogFile LSN 99123456 shows $SI Created rewrite earlier than $FN Created"
+        }
+      ],
+      "coverageNotes": []
+    },
+    {
+      "entryRef": "1004-1",
+      "fileName": "helper.dll",
+      "filePath": "\\Users\\Demo\\Downloads\\helper.dll",
+      "score": 65,
+      "severity": "High",
+      "timestamps": {
+        "siCreated": "2022-03-14T08:15:30.0000000Z",
+        "fnCreated": "2026-05-10T14:10:00.9123456Z",
+        "siModified": "2026-05-10T14:20:00.1234567Z",
+        "fnModified": "2026-05-10T14:10:00.9123456Z",
+        "siMftChanged": "2026-05-10T14:20:00.1234567Z",
+        "fnMftChanged": "2026-05-10T14:10:00.9123456Z"
+      },
+      "usnEvents": [
+        {
+          "usn": 10440,
+          "timestamp": "2026-05-10T14:25:10.5000000Z",
+          "reasons": [
+            "BASIC_INFO_CHANGE"
+          ],
+          "file_name": "helper.dll"
+        }
+      ],
+      "rulesTriggered": [
+        {
+          "id": "R1",
+          "weight": 30,
+          "detail": "$SI Created precedes $FN Created"
+        },
+        {
+          "id": "R3",
+          "weight": 15,
+          "detail": "Zeroed sub-second precision on $SI"
+        },
+        {
+          "id": "R4",
+          "weight": 20,
+          "detail": "USN BASIC_INFO_CHANGE recorded without content modification"
+        }
+      ],
+      "coverageNotes": [
+        "usn_no_file_create_for_entry"
+      ]
+    }
+  ]
+}

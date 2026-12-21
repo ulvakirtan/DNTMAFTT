@@ -1,0 +1,100 @@
+{
+  "jobId": "test-002",
+  "engineVersion": "0.1.0",
+  "status": "completed",
+  "mitreTag": "T1070.006",
+  "coverage": "partial_mft_only",
+  "coverageNotes": [
+    "Cross-artifact USN checks (R4/R5) skipped because $UsnJrnl:$J was not provided.",
+    "R6 ($LogFile rewrite check) skipped because parsed $LogFile events were not provided."
+  ],
+  "files": [
+    {
+      "originalName": "sample_mft.csv",
+      "detectedType": "mft_csv",
+      "sizeBytes": 2965,
+      "sha256": "842d446e780f5122733b47bb566c72b797dca77c93fd04bb29da92fefa43ffcd"
+    }
+  ],
+  "usnWindow": {
+    "earliest": null,
+    "latest": null,
+    "totalEvents": 0
+  },
+  "logfileStats": null,
+  "summary": {
+    "totalRecords": 9,
+    "critical": 0,
+    "high": 0,
+    "medium": 2,
+    "low": 0,
+    "clean": 7
+  },
+  "findingsCount": 2,
+  "processingMs": 1,
+  "findings": [
+    {
+      "entryRef": "1003-1",
+      "fileName": "update.exe",
+      "filePath": "\\Users\\Demo\\Downloads\\update.exe",
+      "score": 55,
+      "severity": "Medium",
+      "timestamps": {
+        "siCreated": "2019-01-01T00:00:00.0000000Z",
+        "fnCreated": "2026-05-10T14:22:09.4812031Z",
+        "siModified": "2019-01-01T00:00:00.0000000Z",
+        "fnModified": "2026-05-10T14:22:09.4812031Z",
+        "siMftChanged": "2019-01-01T00:00:00.0000000Z",
+        "fnMftChanged": "2026-05-10T14:22:09.4812031Z"
+      },
+      "usnEvents": [],
+      "rulesTriggered": [
+        {
+          "id": "R1",
+          "weight": 30,
+          "detail": "$SI Created precedes $FN Created"
+        },
+        {
+          "id": "R3",
+          "weight": 15,
+          "detail": "Zeroed sub-second precision on $SI"
+        },
+        {
+          "id": "R2",
+          "weight": 10,
+          "detail": "$SI Modified precedes $FN Created (common on normal file copies)"
+        }
+      ],
+      "coverageNotes": []
+    },
+    {
+      "entryRef": "1004-1",
+      "fileName": "helper.dll",
+      "filePath": "\\Users\\Demo\\Downloads\\helper.dll",
+      "score": 45,
+      "severity": "Medium",
+      "timestamps": {
+        "siCreated": "2022-03-14T08:15:30.0000000Z",
+        "fnCreated": "2026-05-10T14:10:00.9123456Z",
+        "siModified": "2026-05-10T14:20:00.1234567Z",
+        "fnModified": "2026-05-10T14:10:00.9123456Z",
+        "siMftChanged": "2026-05-10T14:20:00.1234567Z",
+        "fnMftChanged": "2026-05-10T14:10:00.9123456Z"
+      },
+      "usnEvents": [],
+      "rulesTriggered": [
+        {
+          "id": "R1",
+          "weight": 30,
+          "detail": "$SI Created precedes $FN Created"
+        },
+        {
+          "id": "R3",
+          "weight": 15,
+          "detail": "Zeroed sub-second precision on $SI"
+        }
+      ],
+      "coverageNotes": []
+    }
+  ]
+}
