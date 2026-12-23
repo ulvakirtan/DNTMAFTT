@@ -100,6 +100,7 @@ def parse_mft_raw(path: Path, max_records: int | None = None) -> tuple[list[MftR
             si: TimestampSet | None = None
             best_fn: TimestampSet | None = None
             best_ns = -1
+            best_ns_flag: int | None = None
             best_name = ""
             parent_entry: int | None = None
             parent_seq: int | None = None
@@ -137,6 +138,7 @@ def parse_mft_raw(path: Path, max_records: int | None = None) -> tuple[list[MftR
                             rank = _NS_RANK.get(ns_flag, 0)
                             if rank > best_ns:
                                 best_ns = rank
+                                best_ns_flag = ns_flag
                                 best_name = raw_name.decode("utf-16-le", errors="replace")
                                 parent_entry = p_ref & 0x0000FFFFFFFFFFFF
                                 parent_seq = (p_ref >> 48) & 0xFFFF
@@ -171,7 +173,7 @@ def parse_mft_raw(path: Path, max_records: int | None = None) -> tuple[list[MftR
                     full_path=f"\\{best_name}" if best_name else "",
                     si=si,
                     fn=best_fn,
-                    fn_namespace=None if best_ns < 0 else best_ns,
+                    fn_namespace=best_ns_flag,
                     file_size=file_size,
                 )
             )

@@ -1,0 +1,54 @@
+# Node & Python dependencies
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Build outputs
+dist/
+client/dist/
+client/.vite/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+server/.env
+client/.env
+
+# Runtime uploads, generated reports & sample artifacts
+server/tmp_uploads/
+server/scan_jobs/
+server/uploads/
+server/outputs/
+sample_data/
+scan_out/
+scan_out_real/
+lab/eval_out/
+lab_dataset/
+
+# Raw forensic dumps & disk images (never commit evidence!)
+*.raw
+*.e01
+*.E01
+*.dd
+*.img
+*.bin
+*.vhdx
+*.vhd
+*.vmdk
+*.aff4
+$MFT
+$LogFile
+$J
+$UsnJrnl*
+*.mft
+*.usn
+
+# Logs & OS noise
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

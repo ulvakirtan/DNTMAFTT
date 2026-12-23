@@ -10,6 +10,8 @@ from typing import Any
 
 # 100-ns ticks between 1601-01-01 UTC (Windows FILETIME) and 1970-01-01 UTC
 FILETIME_EPOCH_DIFF_100NS = 116_444_736_000_000_000
+# 9999-12-31T23:59:59.9999999Z in Windows FILETIME 100-ns ticks (datetime.max boundary)
+MAX_FILETIME_100NS = 2_650_467_743_999_999_999
 
 _ISO_RE = re.compile(
     r"^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2}):(\d{2})"
@@ -26,16 +28,18 @@ def sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
 
 
 def filetime_to_ns(ft: int | None) -> int | None:
-    if ft is None or ft <= 0:
+    if ft is None or isinstance(ft, bool):
+        return None
+    if not isinstance(ft, int) or ft <= 0 or ft > MAX_FILETIME_100NS:
         return None
     return (ft - FILETIME_EPOCH_DIFF_100NS) * 100
 
 
 def ns_to_iso(ns: int | None) -> str | None:
-    if ns is None:
+    if ns is None or isinstance(ns, bool) or not isinstance(ns, int):
         return None
     ft = (ns // 100) + FILETIME_EPOCH_DIFF_100NS
-    if ft < 0:
+    if ft < 0 or ft > MAX_FILETIME_100NS:
         return f"epoch_ns:{ns}"
     seconds, rem_ticks = divmod(ft, 10_000_000)
     try:

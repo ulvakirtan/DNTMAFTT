@@ -1,0 +1,22 @@
+{
+  "name": "ntfs-timestomp-detector",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NTFS Timestamp Manipulation Detection (Option A — MITRE ATT&CK T1070.006, MERN + Python Engine, No Blockchain)",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -n server,client -c blue,green \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "sample": "python engine/make_sample_csv.py --out-dir sample_data",
+    "test:engine": "pytest -v",
+    "test:qa": "python tests/qa_edge_cases.py --base-url http://127.0.0.1:5000",
+    "bench": "python tests/benchmark_engine.py --sizes 10000 50000",
+    "eval:sample": "python lab/evaluate.py --mft sample_data/sample_mft.csv --usn sample_data/sample_usn.csv --logfile sample_data/sample_logfile.csv --ground-truth lab/sample_ground_truth.csv --out-dir lab/eval_out --threshold-sweep"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
+

@@ -1,0 +1,6 @@
+{
+  "watch": ["src"],
+  "ignore": ["tmp_uploads/**", "scan_jobs/**", "uploads/**", "outputs/**"],
+  "ext": "js,mjs,cjs,json"
+}
+

@@ -9,11 +9,18 @@ from typing import Any
 from models import LogFileData, MftRecord, TimestampSet, UsnEvent, iso_to_ns
 from parsers.usn_parser import decode_usn_reasons
 
+MAX_FILENAME_LEN = 512
+MAX_PATH_LEN = 4096
+
+
+def _clip(val: str, limit: int) -> str:
+    return val if len(val) <= limit else val[:limit]
+
 
 def _pick(row: dict[str, str], *keys: str) -> str:
     for k in keys:
         val = row.get(k)
-        if val is not None and val.strip() != "":
+        if isinstance(val, str) and val.strip() != "":
             return val.strip()
     return ""
 
@@ -34,28 +41,45 @@ def _parse_bool(val: str, default: bool = True) -> bool:
 
 
 def _iter_normalized_rows(path: Path):
-    with path.open("r", encoding="utf-8-sig", newline="") as fh:
+    with path.open("r", encoding="utf-8-sig", errors="replace", newline="") as fh:
         sample = fh.read(2048)
         fh.seek(0)
         delim = "\t" if sample.count("\t") > sample.count(",") else ","
-        reader = csv.DictReader(fh, delimiter=delim)
-        for row in reader:
-            yield {(k or "").strip().lower().replace(" ", "_"): (v or "").strip() for k, v in row.items()}
+        reader = csv.DictReader(fh, delimiter=delim, restkey="_extra", restval="")
+        while True:
+            try:
+                row = next(reader)
+            except StopIteration:
+                break
+            except csv.Error:
+                continue
+            if not isinstance(row, dict):
+                continue
+            normalized: dict[str, str] = {}
+            for k, v in row.items():
+                if not isinstance(k, str) or k == "_extra":
+                    continue
+                norm_k = k.strip().lower().replace(" ", "_")
+                norm_v = v.strip() if isinstance(v, str) else ""
+                normalized[norm_k] = norm_v
+            if normalized:
+                yield normalized
 
 
 def parse_mft_csv(path: Path) -> tuple[list[MftRecord], dict]:
     records: list[MftRecord] = []
     for row in _iter_normalized_rows(path):
         entry = _parse_int(_pick(row, "entrynumber", "mft_entry", "entry"))
-        if entry is None:
+        if entry is None or entry < 0:
             continue
         seq = _parse_int(_pick(row, "sequencenumber", "seq_number", "seq"), 0) or 0
         parent_entry = _parse_int(_pick(row, "parententrynumber", "parent_entry", "parent"))
         parent_seq = _parse_int(_pick(row, "parentsequencenumber", "parent_seq"))
         lsn = _parse_int(_pick(row, "logfilesequencenumber", "lsn"), 0) or 0
-        fname = _pick(row, "filename", "file_name", "name")
-        ppath = _pick(row, "parentpath", "parent_path")
-        full_path = f"{ppath}\\{fname}".replace("\\\\", "\\") if ppath and fname else _pick(row, "fullpath", "full_path", "path") or f"\\{fname}"
+        fname = _clip(_pick(row, "filename", "file_name", "name"), MAX_FILENAME_LEN)
+        ppath = _clip(_pick(row, "parentpath", "parent_path"), MAX_PATH_LEN)
+        raw_full = f"{ppath}\\{fname}".replace("\\\\", "\\") if ppath and fname else _pick(row, "fullpath", "full_path", "path") or f"\\{fname}"
+        full_path = _clip(raw_full, MAX_PATH_LEN)
 
         si = TimestampSet(
             created_ns=iso_to_ns(_pick(row, "created0x10", "si_created", "sicreated")),
@@ -102,7 +126,7 @@ def parse_usn_csv(path: Path) -> tuple[dict[int, list[UsnEvent]], dict]:
         seq = _parse_int(_pick(row, "sequencenumber", "seq_number", "seq"), 0) or 0
         parent_entry = _parse_int(_pick(row, "parententrynumber", "parent_entry"))
         usn = _parse_int(_pick(row, "updatesequencenumber", "usn"), total) or total
-        fname = _pick(row, "name", "filename", "file_name")
+        fname = _clip(_pick(row, "name", "filename", "file_name"), MAX_FILENAME_LEN)
         raw_reason = _pick(row, "updatereasons", "update_reasons", "reason")
 
         reason_mask = _parse_int(raw_reason)
@@ -141,7 +165,7 @@ def parse_logfile_csv(path: Path) -> LogFileData:
             "timestamp_ns": iso_to_ns(_pick(row, "timestamp", "event_time")),
             "si_created_new_ns": iso_to_ns(_pick(row, "si_created_new", "new_si_created")),
             "si_created_old_ns": iso_to_ns(_pick(row, "si_created_old", "old_si_created")),
-            "file_name": _pick(row, "filename", "file_name", "name"),
+            "file_name": _clip(_pick(row, "filename", "file_name", "name"), MAX_FILENAME_LEN),
         }
         data.events_by_entry.setdefault(entry, []).append(ev)
     return data

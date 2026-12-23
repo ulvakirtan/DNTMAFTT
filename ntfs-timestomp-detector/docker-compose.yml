@@ -1,0 +1,48 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/ntfs_detector
+      CLIENT_ORIGIN: http://localhost:5173
+      PYTHON_BIN: python3
+      MAX_FILE_SIZE_MB: 500
+      MAX_FILES: 3
+      MAX_CONCURRENT_SCANS: 2
+      SCAN_TIMEOUT_MS: 300000
+    volumes:
+      - scan_jobs:/app/server/scan_jobs
+    ports:
+      - "5000:5000"
+
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - "5173:80"
+
+volumes:
+  mongo_data:
+  scan_jobs:
+

@@ -19,6 +19,15 @@ _SEV_COLORS = {
 }
 
 
+def _csv_safe(value: Any) -> Any:
+    """Neutralize spreadsheet formula injection by prefixing risky leading chars with a single quote."""
+    if not isinstance(value, str) or not value:
+        return value
+    if value[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + value
+    return value
+
+
 def write_outputs(
     out_dir: Path,
     payload: dict[str, Any],
@@ -44,9 +53,17 @@ def write_outputs(
         for f in findings:
             rules_str = " | ".join(f"{r['id']}({r['weight']:+d}): {r['detail']}" for r in f.rules_triggered)
             writer.writerow([
-                f.entry_ref, f.severity, f.score, f.file_name, f.file_path,
-                f.si_created or "", f.fn_created or "", f.si_modified or "", f.fn_modified or "",
-                rules_str, ",".join(f.coverage_notes),
+                _csv_safe(f.entry_ref),
+                _csv_safe(f.severity),
+                f.score,
+                _csv_safe(f.file_name),
+                _csv_safe(f.file_path),
+                _csv_safe(f.si_created or ""),
+                _csv_safe(f.fn_created or ""),
+                _csv_safe(f.si_modified or ""),
+                _csv_safe(f.fn_modified or ""),
+                _csv_safe(rules_str),
+                _csv_safe(",".join(f.coverage_notes)),
             ])
 
     html_path.write_text(_render_html(payload, findings), encoding="utf-8")

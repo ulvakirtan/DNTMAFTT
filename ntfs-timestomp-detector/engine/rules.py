@@ -207,7 +207,7 @@ def evaluate_all(
         sev = severity_for_score(score)
         summary[sev.lower()] += 1
 
-        if score >= 20 or len(hits) > 0 and sev != "Clean":
+        if sev != "Clean":
             findings.append(
                 Finding(
                     entry_ref=f"{rec.entry_number}-{rec.seq_number}",
